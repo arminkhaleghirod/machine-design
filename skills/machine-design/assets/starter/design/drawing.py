@@ -977,7 +977,7 @@ class Sheet:
         lab(150, 1, "Units", "mm, kg", 2.9, room=34)
         lab(0, 12, "Material", i["material"], 2.9, room=150)
         schematic = getattr(self, "schematic", "")                  # a diagram names its symbol standard in place of a projection
-        lab(150, 12, "Symbols" if schematic else "Projection", schematic or "Third angle", 2.9, room=34)
+        lab(150, 12, "Projection" if schematic in ("", "Not applicable") else "Symbols", schematic or "Third angle", 2.9, room=34)
         lab(0, 22, "Treatment and surface", i["treatment"] or "None", 2.7, room=150)
         lab(150, 22, "Issued", f"{datetime.date.today():%Y-%m-%d}", 2.9, room=34)
         for x in (62, 112, 150):
@@ -1053,8 +1053,17 @@ def _browser(args, wait=100):
         shutil.rmtree(prof, ignore_errors=True)
 
 
-def book(sheets, out_pdf, svg_dir=None):
-    """Print sheets to one PDF, each page at its own size. Sheets may also be finished SVG text as (svg, width, height, number)."""
+def _properties(pdf):
+    """Blank the field in which the browser names itself and the operating system. Same length, so nothing else in the file moves."""
+    d = pdf.read_bytes()
+    new = re.sub(rb"(/Creator\s*\()((?:\\.|[^\\)])*)(\))", lambda m: m.group(1) + b"build123d drawing set"[:len(m.group(2))].ljust(len(m.group(2))) + m.group(3), d)
+    if len(new) == len(d) and new != d:
+        pdf.write_bytes(new)
+
+
+def book(sheets, out_pdf, svg_dir=None, title=None):
+    """Print sheets to one PDF, each page at its own size. Sheets may also be finished SVG text as (svg, width, height, number).
+    title: document title in the PDF properties; for one Sheet it is its number and title."""
     from .tools.shot import TMP
     out = Path(out_pdf).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -1067,12 +1076,15 @@ def book(sheets, out_pdf, svg_dir=None):
             (Path(svg_dir) / f"{no}.svg").write_text(v, encoding="utf-8")
         css.append(f"@page p{k}{{size:{w}mm {h}mm;margin:0}}.p{k}{{page:p{k};width:{w}mm;height:{h - 0.3}mm;overflow:hidden;break-after:page}}")
         body.append(f'<div class="p{k}">{v}</div>')
+    if title is None and len(sheets) == 1 and isinstance(sheets[0], Sheet):
+        title = f"{sheets[0].number} {sheets[0].title}"
     page = TMP / f"{out.stem}.html"
-    page.write_text(f'<!DOCTYPE html><meta charset="utf-8"><style>body{{margin:0}}svg{{display:block}}{"".join(css)}</style>{"".join(body)}', encoding="utf-8")
+    page.write_text(f'<!DOCTYPE html><meta charset="utf-8"><title>{html.escape(title or out.stem)}</title><style>body{{margin:0}}svg{{display:block}}{"".join(css)}</style>{"".join(body)}', encoding="utf-8")
     out.unlink(missing_ok=True)
     _browser(["--no-pdf-header-footer", f"--print-to-pdf={out}", page.as_uri()])
     if not out.exists():
         raise RuntimeError("the PDF was not produced")
+    _properties(out)
     return out
 
 
