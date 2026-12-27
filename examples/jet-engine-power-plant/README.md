@@ -47,4 +47,6 @@ Three of the 694 checks fail:
 - If the grid is lost during a nearby short circuit, the turbine reaches 108.8 % of running speed. The limit is 107.4 %.
 - One electrical cabinet has 646 mm of space in front of it, and 762 mm is usual.
 
+The yard is also about 0.7 m too short to pull the generator rotor out.
+
 Not affiliated with any of the companies mentioned.

@@ -66,7 +66,8 @@ def single(module, args=()):
 
 def index(rows):
     """Sheet 0: list of the set."""
-    s = Sheet("GP-000", "Drawing index", size="A3", material="Not applicable", treatment="Not applicable", tolerance="Not applicable", finish="Not applicable", scale="None", sheet=f"0 of {len(SHEETS) + 1}")
+    s = Sheet("GP-000", "Drawing index", size="A3", material="Not applicable", treatment="Not applicable", tolerance="Not applicable", finish="Not applicable", scale="Not applicable", mass="Not applicable", sheet=f"0 of {len(SHEETS) + 1}")
+    s.schematic = "Not applicable"
     s.text(24, 32, "25 MW class jet engine generator package", 7.0, bold=True)
     s.text(24, 40, "Drawing set for design review", 4.4)
     t = [["Sheet", "Number", "Title", "Size", "Scale", "Rev"]]
@@ -90,6 +91,7 @@ def combine():
         from . import single_line
         e = single_line.draw()
         e.info["sheet"] = f"{len(SHEETS) + 1} of {len(SHEETS) + 1}"
+        e.schematic, e.info["scale"], e.info["mass"] = "See the key", "Not to scale", "Not applicable"      # a diagram has no projection, scale or weight
         rows.append(dict(number=e.number, title=e.title, size=e.size, scale=e.info["scale"]))
         svg = e.svg()
         pages.append((svg, e.w, e.h, e.number))
@@ -101,6 +103,7 @@ def combine():
     ix = index(rows)
     svg = ix.svg()
     png(svg, ix.w, ix.h, OUT / "png" / "GP-000.png")
+    png(svg, ix.w, ix.h, OUT / "png" / "large" / "GP-000.png", zoom=2)
     f = book([(svg, ix.w, ix.h, ix.number)] + pages, OUT / "Drawing set, all sheets.pdf", title="25 MW class jet engine generator package, drawing set for review")
     print(f"{f.name}: {len(pages) + 1} pages")
 

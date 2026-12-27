@@ -969,7 +969,7 @@ class Sheet:
         lab(150, 1, "Units", "mm, kg", 2.9, room=34)
         lab(0, 12, "Material", i["material"], 2.9, room=150)
         schematic = getattr(self, "schematic", "")                  # a diagram names its symbol standard in place of a projection
-        lab(150, 12, "Symbols" if schematic else "Projection", schematic or "Third angle", 2.9, room=34)
+        lab(150, 12, "Projection" if schematic in ("", "Not applicable") else "Symbols", schematic or "Third angle", 2.9, room=34)
         lab(0, 22, "Treatment and surface", i["treatment"] or "None", 2.7, room=150)
         lab(150, 22, "Issued", f"{datetime.date.today():%Y-%m-%d}", 2.9, room=34)
         for x in (62, 112, 150):

@@ -29,7 +29,7 @@ def draw():
     v = Proj(parts, "side", 1, at=(34 - win[0], 406), cut=0.0, smooth=False)
     clip_view(v, win)
     S.view(v)
-    S.heading(24, 27, "Upper half, cut along the shaft", v, "Radii from the engine axis")
+    S.heading(24, 27, "Upper half, cut along the shaft", v, f"Broken off {win[1]:g} above the engine axis")
     # ------------------------------------------------ running clearances
     T = seal_teeth(P["piston"], b.min.X, b.max.X)
     d_o = max(T)

@@ -429,7 +429,7 @@ def checks(s: Sub):
            f"Twist stiffness {tw['hs']['k_twist']/1e6:.2f} and {tw['ls']['k_twist']/1e6:.1f} MN m/rad.")
     c.note(f"Peak torque in a generator short circuit struck at 25 MW, with the drawn parts: {pk['ls']/1000:.0f} kNm at the low speed coupling ({tw['peak']['ls']:.2f} x full load), {tw['peak']['mesh']:.2f} x at the teeth, "
            f"{pk['hs']/1000:.1f} kNm at the high speed coupling ({tw['peak']['hs']:.2f} x). At the 22.8 MW of basis.json they are 9 % lower.")
-    c.note(f"Tighten the {L.HS_FLANGE['bolts']} x M24 studs at each end of the high speed coupling to 75 % of yield, 291 kN each, in three rounds, with the flange faces dry and degreased. Measure the stretch of every stud: grip needs 289 kN and the stress limit allows 292, which a torque wrench cannot hold (about 1,090 Nm with oiled threads, but 20 % scatter). "
+    c.note(f"Tighten the {L.HS_FLANGE['bolts']} x M24 studs at each end of the high speed coupling to 75 % of yield, 291 kN each, in three rounds, with the flange faces dry and degreased. Measure the stretch of every stud: grip needs 277 kN and the stress limit allows 292, which a torque wrench cannot hold (about 1,090 Nm with oiled threads, but 20 % scatter). "
            "Behind the pinion flange a socket is too long: use a low profile hydraulic wrench, with the upper guard half off and the barring motor bringing each nut to the top.")
     c.note("Disc packs are drawn as solid packs of 30 and 40 sheets. The coupling maker must confirm the fatigue limit of the strip, the axial stiffness and the balance grade (API 671).")
     c.note("Set the flange distance of the high speed coupling to 1,500 mm cold, packs flat. It can then take 4 mm in either direction, so no stretch has to be set in.")

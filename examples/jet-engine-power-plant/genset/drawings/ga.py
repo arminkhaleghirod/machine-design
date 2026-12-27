@@ -1,6 +1,8 @@
 """GP-001: general arrangement of the whole package. Plan, side elevation and end view, weights, transport units, lifting and removal spaces."""
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
 from .common import *
@@ -85,7 +87,7 @@ BAR = ("rating", "tread")                                  # gratings and treads
 
 
 def draw():
-    S = Sheet("GP-001", "General arrangement, 25 MW class generator package", size="A0", material="See parts list", treatment="Outdoor installation. Z 0 is the top of the concrete", tolerance="Nominal dimensions",
+    S = Sheet("GP-001", "General arrangement, 25 MW class generator package", size="A0", mass="See table", material="Not applicable", treatment="Outdoor installation. Z 0 is the top of the concrete", tolerance="Nominal dimensions",
               finish="Not applicable")
     S.ts = ts = 5.6
     sc = 1 / 50
@@ -236,13 +238,25 @@ def tables(S):
     wy = weight(group("baseplate", "Main girder", "Trunnion outer", "Trunnion sling"))
     tr.append([hv[0][0], size(L.BASE_SPLIT_X - L.BASE_X[0], wy[3][1] - wy[2][1], top), f"{hv[0][1]/1000:.1f}", "4 trunnions"])
     tr.append([hv[1][0], size(L.BASE_X[1] - L.BASE_SPLIT_X, wy[3][1] - wy[2][1], L.BASE_TOP - L.BASE_BOT), f"{hv[1][1]/1000:.1f}", "4 trunnions"])
+    named = lambda sub, *k: weight(lambda s, it, a, b: s == sub and it["name"].startswith(k))
+    said = lambda sub, t, pat: re.search(pat, check(sub, t)["basis"]).group(1)          # weights the lifting checks were made with
+    # electrical house: what sits on its own base frame; piers and field cables stay on site
+    lo, hi = np.array(L.M_EHOUSE, float).T
+    lo, hi = np.array([lo[0] - 300, lo[1] - 300, named("electrical", "House base frame")[2][2] - 1]), hi + [450, 450, 100]
+    hs = weight(lambda s, it, a, b: s == "electrical" and (np.array(a) >= lo).all() and (np.array(b) <= hi).all())
+    body, ac = named("electrical", "House base frame", "Standing seam roof", "Seam cap"), named("electrical", "Fan guard", "Air conditioner cabinet")
+    tr.append(["Electrical and control house", size(*(body[3] - body[2])), f"{hs[0]/1000:.1f}", "4 lugs"])
+    oc = named("lube", "Cooler", "Header", "Finned", "Bundle", "Fan")
+    tr.append(["Oil cooler", size(*(oc[3] - oc[2])), f"{next(r[2] for r in rows_() if r[0] == '10')/1000:.1f}", "4 lugs"])
+    ex = named("exhaust", "Collector")
+    tr.append(["Exhaust collector", size(*(ex[3] - ex[2])), said("exhaust", "Lifting plates", r"collector, ([\d.]+) t"), "4 lifting plates"])
+    mid = np.mean(L.FILTER_HOUSE[1])                                                     # the house parts along its ridge
+    fh = weight(lambda s, it, a, b: s == "inlet" and it["name"].startswith(("Roof plate", "Roof rib", "End wall p", "Filter house edge", "Filter house main", "Lifting lug, filter")) and (a[1] + b[1]) / 2 < mid - 1)
+    tr.append(["Filter house, each of two halves", size(*(fh[3] - fh[2])), said("inlet", "Lifting lug of a house half", r"([\d.]+) t on two"), "4 lugs"])
     en = weight(lambda s, it, a, b: s in CORE)
     tr.append(["Engine on its transport stand, stand not included", size(*(en[3] - en[2])), f"{en[0]/1000:.1f}", "Mount lugs"])
-    fh = weight(lambda s, it, a, b: s == "inlet" and inside(L.FILTER_HOUSE, 0)(a, b))
-    tr.append(["Filter house", size(*(np.array(L.FILTER_HOUSE)[:, 1] - np.array(L.FILTER_HOUSE)[:, 0])), f"{fh[0]/1000:.1f}", "4 corner lugs"])
-    hs = z("electrical", L.M_EHOUSE)
-    tr.append(["Electrical and control house", size(*(np.array(L.M_EHOUSE)[:, 1] - np.array(L.M_EHOUSE)[:, 0])), f"{hs[0]/1000:.1f}", "Base frame"])
-    S.table(x, y2 + 16, tr, [103, 45, 18, 37], title="Largest transport units", size=ts, head=True, align="llrl")
+    S.info["ac"] = (ac[3][1] - body[3][1]) / 1000
+    S.table(x, y2 + 16, tr, [103, 45, 18, 37], title="Main transport units", size=ts, head=True, align="llrl")
     lifting(S, hv)
     ratings_(S)
 
@@ -287,7 +301,7 @@ def lifting(S, hv):
         S.text(v.xy((xs[0] + xs[1]) / 2, 0)[0], lo + 35, f"{m/1000:.1f} t, centre of gravity {cg[2]-L.BASE_BOT:.0f} above the skid base", 5.0, "middle")
     S.notes = ["All positions are measured from the middle of the gear mesh (X 0), the engine axis (Y 0) and the top of the concrete (Z 0). X runs aft, Y to the right looking forward, Z up.",
                f"The engine rolls out sideways to the left through the removal space. The generator rotor comes out past the skid end; it needs clear ground to X {S.info['far']:,.0f}" .replace("-", "\u2212") + (f", {sx0 - S.info['far']:,.0f} beyond the end of the yard slab." if S.info["far"] < sx0 else "."),
-               "Weights are calculated from the solids. They are design weights until the units are weighed.",
+               f"Weights are calculated from the solids. They are design weights until the units are weighed. The filter house is measured without its weather hoods; the air conditioners stand out {S.info['ac']:.2f} m from the electrical house.",
                "Lift each half only by its four trunnions, slings upright. Drain the oil tank first.",
                "Foundation block and soil data: ST-201. Skid, splice and anchors: BP-201."]
 

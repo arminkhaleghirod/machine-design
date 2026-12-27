@@ -24,6 +24,12 @@ def t(k, flow=True):
     return f"{k}, {nps(k)}" + (f", {lpm(k)}" if flow and lpm(k) else "")
 
 
+def motor_tag(name):
+    """Tag of a motor from the electrical load list, so that this sheet and the single line diagram agree."""
+    from ..calc import electrical as E
+    return next(q[0] for q in E.LOADS if q[1].lower() == name)
+
+
 def draw():
     S = Sheet("LO-201", "Piping and instruments, main oil", size="A1", material="See line list", mass="Not applicable", treatment="Not applicable", tolerance="Not applicable", finish="Not applicable", scale="Not to scale")
     S.ts, S.schematic = 4.1, "ISA-5.1, ISO 10628-2"
@@ -111,7 +117,7 @@ def draw():
     P.tag(A, 410, t(105, False), True); P.tag(B, 410, t(106, False), True); P.tag(C, 380, t(112), True)
     S.rect(69, 505.5, 91, 524.5, 0.25, "none", "2.4 1.2"); P.pump(A, 515, 90)
     P.label(93, 514, ["Shaft-driven pump", "on the gearbox", f"{H.PUMP_GB:.0f} L/min"])
-    P.motor(162, 515, 146.5, 515); P.label(169, 511, ["P-102 standby pump", f"{H.PUMP:.0f} L/min, {H.MOTOR_AC:g} kW"])
+    P.motor(162, 515, 146.5, 515); P.label(169, 511, [f"{motor_tag('standby oil pump')} standby pump", f"{H.PUMP:.0f} L/min, {H.MOTOR_AC:g} kW"])
     P.motor(338, 515, 353.5, 515); P.label(331, 509, ["Emergency pump", f"{H.PUMP_DC:.0f} L/min, {H.MOTOR_DC:g} kW", "125 V battery"], "end")
     P.lock(162, 528, 1); P.signal((162, 519.6), (162, 523.6)); P.lock(338, 528, 3); P.signal((338, 519.6), (338, 523.6))
     for x, k in ((A, "RV-105"), (B, "RV-106")):
@@ -170,8 +176,8 @@ def draw():
     P.flag(474, 66, "A", 0, 10); S.text(476, 60.5, t(115), n * 0.94, halo=True)
     for i, x in enumerate((506, 519, 532)):
         P.bubble(x, y_s - 12, "PT-111" + "ABC"[i], (x, y_s))
-    P.signal((511.3, y_s - 12), (513.7, y_s - 12)); P.signal((524.3, y_s - 12), (526.7, y_s - 12)); P.signal((537.3, y_s - 12), (546, y_s - 12)); P.lock(550.4, y_s - 12, 1); P.lock(560.4, y_s - 12, 2)
-    S.text(566.5, y_s - 10.8, "2 of 3", n)
+    P.signal((511.3, y_s - 12), (513.7, y_s - 12)); P.signal((524.3, y_s - 12), (526.7, y_s - 12)); P.signal((537.3, y_s - 12), (546, y_s - 12)); P.lock(550.4, y_s - 12, 1); P.lock(560.4, y_s - 12, 2); P.lock(570.4, y_s - 12, 3)
+    S.text(576.5, y_s - 10.8, "2 of 3", n)
     P.flow(415, y_s, 0); P.flow(490, y_s, 0)
     # drains
     P.bellows(568, 148, 270); S.text(572, 162, t(121, False), n * 0.94)
@@ -187,7 +193,7 @@ def draw():
     # ================================================================ jacking oil
     P.zone(406, 252, 541, 418, "Jacking oil set, on the oil module", 409, 414)
     P.valve(414, 330, 0, note="LO"); P.pump(440, 330, 0, 6); P.motor(440, 350, 440, 336); P.lock(440, 364, 4); P.signal((440, 354.6), (440, 359.6))
-    P.label(426, 374, [f"Jacking pump, {J['pump']:.0f} L/min,", f"{J['motor']:g} kW"])
+    P.label(426, 374, [f"{motor_tag('jacking oil pump')} jacking pump,", f"{J['pump']:.0f} L/min, {J['motor']:g} kW"])
     P.relief(466, 350); S.text(482, 356, [f"RV-118, {J['relief']:.0f} bar"][0], n)
     for x, k, b in ((490, 119, "PT-119"), (520, 125, "PT-125")):
         P.control(x, 317, 90, "self", side=-1); P.valve(x, 299, 90, note="LO", side=-1); P.check(x, 288, 90)
@@ -222,12 +228,12 @@ def data(S, n, z):
     rows = [["Set points", ""], ["PCV-130, holds the pressure after the filters", f"{H.P_HEADER:g} bar"], ["At the machine flanges, after the orifices", f"{H.P_BEARING:g} bar"], ["RV-105 and RV-106; RV-112", f"{a} bar; {b} bar"], ["PDT-110, change the filter elements", f"{H.FILTER_DIRTY:g} bar"],
             ["LS-101, height above grade: high, low, lowest", ", ".join(f"{v:.0f}" for v in z[::-1]) + " mm"], ["Accumulators hold 1 bar at the bearings for", f"{ck('Time the accumulators')['value']:.1f} s"], ["Bearing pressure on the emergency pump alone", f"{ck('Bearing oil pressure on the emergency')['value']:.2f} bar"]]
     y = S.table(x0, y + 5, rows, [W - 62, 62], size=q, head=True)
-    rows = [["", "Interlocks"], ["1", "Standby pump starts by itself when the oil pressure falls"], ["2", "Two of three PT-111 low: the set trips"], ["3", "Emergency pump starts from the battery when all other power is lost"], ["4", f"Jacking pump starts only with filtered oil above {st} bar. Barring gear turns only while PT-119 and PT-125 both show more than {jk} bar"]]
+    rows = [["", "Interlocks"], ["1", "Standby pump starts by itself when the oil pressure falls"], ["2", "Two of three PT-111 low: the set trips"], ["3", "Emergency pump starts from the battery on low oil pressure, so also when all other power is lost"], ["4", f"Jacking pump starts only with filtered oil above {st} bar. Barring gear turns only while PT-119 and PT-125 both show more than {jk} bar"]]
     y = S.table(x0, y + 5, rows, [10, W - 10], size=q, head=True, align="cl")
-    Pid(S, n).legend(x0, y + 13, ["ball", "butterfly", "check", "relief", "control", "three", "orifice", "hose", "bellows", "strainer", "filter", "sight", "field", "screen"], dy=11.0)
+    Pid(S, n).legend(x0, y + 13, ["ball", "relief", "check", "control", "butterfly", "three", "orifice", "hose", "bellows", "strainer", "filter", "sight", "field", "screen"], dy=12.5)
     S.notes = ["LO locked open, NC normally closed. A line across a bubble: also shown in the control system. Instruments carry the number of their line.",
                f"Design pressure after the pumps {H.P_DESIGN:g} bar, pipe and flanges to ASME B31.3 and B16.5 Class 150.",
-               "The pressures for interlocks 1 and 2 are not fixed yet. They lie below the header pressure; the trip must come after the accumulators have had their time.",
+               "The pressures for interlocks 1 to 3 are not fixed yet. They lie below the header pressure; the trip must come after the accumulators have had their time.",
                "Twelve vent and drain valves at high and low points are not shown."]
 
 
