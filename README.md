@@ -17,14 +17,20 @@ The model shows up in your browser while Claude builds it, so you can watch and 
 
 ## Install
 
-In Claude Code:
+The easy way is to paste this to your agent:
+
+```
+Install the machine-design skill for me by copying the skills/machine-design folder from https://github.com/arminkhaleghirod/machine-design into my skills folder (~/.claude/skills for Claude Code).
+```
+
+As a Claude Code plugin:
 
 ```
 /plugin marketplace add arminkhaleghirod/machine-design
 /plugin install machine-design@machine-design
 ```
 
-Or copy the folder yourself:
+By hand:
 
 ```bash
 git clone https://github.com/arminkhaleghirod/machine-design
