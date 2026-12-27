@@ -1,9 +1,19 @@
 {
   "name": "machine-design",
   "version": "1.0.0",
-  "description": "Design, calculate and 3D-model real machines in code: calculations first, honest checks, drawings, STEP files, parts lists and an interactive 3D report.",
-  "author": { "name": "arminkhaleghirod", "url": "https://github.com/arminkhaleghirod" },
+  "description": "Design physical things with Claude: it does the math, models the parts in 3D, and makes STEP files, drawings and a parts list.",
+  "author": {
+    "name": "arminkhaleghirod",
+    "url": "https://github.com/arminkhaleghirod"
+  },
   "homepage": "https://github.com/arminkhaleghirod/machine-design",
   "repository": "https://github.com/arminkhaleghirod/machine-design",
-  "keywords": ["cad", "build123d", "engineering", "mechanical-design", "step", "3d"]
+  "keywords": [
+    "cad",
+    "build123d",
+    "engineering",
+    "mechanical-design",
+    "step",
+    "3d"
+  ]
 }
