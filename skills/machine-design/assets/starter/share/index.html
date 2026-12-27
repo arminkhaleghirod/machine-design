@@ -184,7 +184,12 @@ function go(i, ms = 1400){
 }
 const watch = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && !free && +e.target.dataset.i !== now) go(+e.target.dataset.i); }, {rootMargin:'-48% 0px -48% 0px'});
 document.querySelectorAll('.step').forEach(s => watch.observe(s));
-new IntersectionObserver(([e]) => { V.renderer.setAnimationLoop(e.isIntersecting || free ? V.tick : null); }).observe($('tour'));
+// draw only while the tour is on screen. Checked from several sides, because a page opened in a background tab can miss the first signal
+const inView = () => { const r = $('tour').getBoundingClientRect(); return free || (r.bottom > 0 && r.top < innerHeight); };
+const revive = () => { const on = inView(); V.renderer.setAnimationLoop(on ? V.tick : null); if (on) V.wake(3); };
+new IntersectionObserver(revive).observe($('tour'));
+for (const [t, e] of [[document, 'visibilitychange'], [window, 'focus'], [window, 'pageshow'], [window, 'scroll'], [document, 'pointerover']]) t.addEventListener(e, revive, {passive:true});
+setInterval(() => V.renderer.setAnimationLoop(inView() ? V.tick : null), 1000);
 
 // labels sit in two columns beside the model, joined to their parts by thin lines
 V.perFrame.add(() => {
