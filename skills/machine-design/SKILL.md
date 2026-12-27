@@ -8,8 +8,8 @@ description: Design, calculate and 3D-model real engineered things in code (buil
 Turn a request like "design me a ..." into a machine that an experienced engineer can take apart, part by part, without finding nonsense. The model is code, so
 every dimension traces to a calculation and the whole thing can be rebuilt after a change.
 
-What makes the result convincing is not the number of parts. It is that the numbers came first, that every part has a reason, a material and something holding
-it, that checks were allowed to fail, and that the report says plainly what is missing. Spend effort there before adding detail.
+Get the numbers right first. Then give every part a reason, a material and something holding it, let checks fail when they fail, and say in the report what is
+missing. Do that before adding detail: extra parts on a wrong design only make it harder to fix.
 
 ## Pick the size of the job first
 
@@ -20,8 +20,8 @@ it, that checks were allowed to fail, and that the report says plainly what is m
 | Review | reread your own checks a day-one skeptic would doubt | one independent reviewer | one reviewer, started at the halfway point |
 | Hand over | STEP, drawing, short answer in chat | plus parts list, pictures, maybe the page | plus the full walkthrough report |
 
-Do the smallest version that answers the request, and say what a bigger one would add. The large size is expensive: the project this skill comes from used 13
-agents for five and a half hours and many millions of tokens. Get a clear yes before starting one, and follow any wish the user has about agent count, model or
+Do the smallest version that answers the request, and say what a bigger one would add. The large size is expensive: one power plant took 13
+agents, five and a half hours and many millions of tokens. Get a clear yes before starting one, and follow any wish the user has about agent count, model or
 effort level. If this session has no agents, work through the same phases yourself, one section at a time.
 
 Ask only what changes the design: what it must do (load, speed, output), where it lives, what they will do with the result, and any standard or budget. Choose
@@ -61,11 +61,10 @@ looks tailored. Then let someone who built none of it review it.
 
 **7. Hand over.** Drawings, STEP, parts list, pictures and, for bigger jobs, the walkthrough page. `references/report.md` covers these.
 
-## Rules that kept the work honest
+## Rules
 
 - **Never move a limit to pass a check.** Change the design. This includes the quieter versions: a friendlier way of working out the value, a limit chosen after seeing
-  the result, a softer factor than the twin part next to it. If it truly cannot pass, leave it failing with the honest number and put it in the report. One open
-  check said out loud earns more trust than a hundred green ones.
+  the result, a softer factor than the twin part next to it. If it cannot pass, leave it failing with the real number and put it in the report.
 - **Distrust a tool that always says yes.** The overlap checker once reported zero for every part standing at an angle. It now tests itself on a known overlap before
   each run. Give any checker you write a case it must fail.
 - **Tell the user when an earlier result turns out void**, in the same breath as the fix, including when it was your own mistake.
