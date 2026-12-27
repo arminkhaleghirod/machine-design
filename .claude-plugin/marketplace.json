@@ -1,0 +1,12 @@
+{
+  "name": "machine-design",
+  "owner": { "name": "arminkhaleghirod", "url": "https://github.com/arminkhaleghirod" },
+  "metadata": { "description": "A Claude skill that designs, calculates and 3D-models real machines." },
+  "plugins": [
+    {
+      "name": "machine-design",
+      "source": "./",
+      "description": "Design, calculate and 3D-model real machines in code: calculations first, honest checks, drawings, STEP files, parts lists and an interactive 3D report."
+    }
+  ]
+}

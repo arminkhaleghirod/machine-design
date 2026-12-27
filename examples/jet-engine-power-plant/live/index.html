@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generator package, live</title>
+<style>
+:root{
+  --ink:#15202b; --ink-2:#4d5a66; --rule:rgba(21,32,43,.16); --paper:#e6e9ea; --sheet:rgba(240,242,242,.88);
+  --mark:#c8450c; --mark-soft:rgba(200,69,12,.12);
+  font-family:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif; color:var(--ink);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper)}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mark);outline-offset:2px;border-radius:3px}
+.panel{position:fixed;background:var(--sheet);border-radius:6px}
+
+#left{top:16px;left:16px;width:300px;max-height:calc(100vh - 104px);display:flex;flex-direction:column}
+#title{padding:14px 16px 12px}
+#title h1{font-size:19px;line-height:1.2;font-weight:600;margin:0 0 6px;text-wrap:balance}
+#status{font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+#dot{width:8px;height:8px;border-radius:50%;background:var(--ink-2);flex:none;transition:background .4s}
+#dot.on{background:var(--mark)}
+#subs{overflow:auto;padding:2px 0 8px;border-top:1px solid var(--rule)}
+#subs:empty{display:none}
+.sub{display:flex;align-items:center;padding:0 10px 0 6px}
+.sub:hover{background:rgba(21,32,43,.05)}
+.sub.fresh{background:var(--mark-soft)}
+.sub .eye{width:34px;height:32px;flex:none;display:grid;place-items:center}
+.sub .eye i{width:12px;height:12px;border-radius:3px;background:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.sub .eye[aria-pressed=false] i{background:none;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.sub .go{flex:1;text-align:left;font-size:14px;padding:7px 4px;min-width:0}
+.sub .eye[aria-pressed=false] + .go{color:var(--ink-2)}
+.sub .n{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+#feed{right:16px;top:16px;width:310px;padding:12px 16px;font-size:13px;line-height:1.4}
+#feed:empty{display:none}
+#feed p{margin:0;padding:5px 0;color:var(--ink-2);overflow-wrap:anywhere}
+#feed p:first-child{color:var(--ink);font-size:14px}
+#feed b{font-weight:600}
+#facts{right:16px;bottom:16px;width:310px;padding:12px 16px;font-size:13px}
+#facts:empty{display:none}
+#facts dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:5px 14px}
+#facts dt{color:var(--ink-2)} #facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+
+#info{right:16px;top:16px;width:310px;padding:14px 16px;font-size:13.5px;line-height:1.45;display:none;max-height:calc(100vh - 32px);overflow:auto}
+#info.show{display:block}
+#info.show ~ #feed{display:none}
+#info h2{font-size:16px;margin:0 24px 8px 0;font-weight:600;line-height:1.25}
+#info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+#info dt{color:var(--ink-2)} #info dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#info p{margin:10px 0 0;color:var(--ink-2)}
+#info .x{position:absolute;top:8px;right:8px;width:30px;height:30px;font-size:18px}
+
+#bar{left:16px;bottom:16px;padding:8px 14px;display:flex;gap:8px 14px;align-items:center;font-size:13px;flex-wrap:wrap;max-width:calc(100vw - 32px)}
+#bar label{display:flex;gap:8px;align-items:center;color:var(--ink-2)}
+#bar input[type=range]{width:110px;accent-color:var(--mark)}
+#bar button{padding:6px 10px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--rule)}
+#bar button:hover{background:rgba(21,32,43,.05)}
+#bar button[aria-pressed=true]{background:var(--ink);color:#f3f4f4}
+#axes{display:flex;gap:4px}
+#empty{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:var(--ink-2);pointer-events:none;font-size:15px}
+#parts-btn{display:none}
+.shot .panel,.shot #empty{display:none!important}
+@media (min-width:1051px){#bar{max-width:calc(100vw - 374px)}}
+@media (max-width:1050px){
+  #feed{top:auto;bottom:128px;left:16px;right:auto;width:min(420px,calc(100vw - 32px));padding:8px 14px}
+  #feed p:nth-child(n+3){display:none}
+  #facts{display:none}
+  #left{width:min(300px,calc(100vw - 32px))}
+  #subs{display:none} #subs.open{display:block;max-height:46vh}
+  #parts-btn{display:inline-block}
+  #info{top:auto;bottom:128px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="empty">Waiting for the first part.</div>
+<div class="panel" id="left">
+  <section id="title"><h1 id="h1">Generator package</h1><div id="status"><span id="dot"></span><span id="count">Connecting</span></div></section>
+  <nav id="subs" aria-label="Sections"></nav>
+</div>
+<aside class="panel" id="info" aria-live="polite"></aside>
+<aside class="panel" id="feed" aria-label="Latest work"></aside>
+<aside class="panel" id="facts" aria-label="Design numbers"></aside>
+<div class="panel" id="bar">
+  <button id="parts-btn" aria-pressed="false">Sections</button>
+  <button id="fit">Whole model</button>
+  <button id="follow" aria-pressed="true">Follow new parts</button>
+  <button id="spin" aria-pressed="false">Orbit</button>
+  <button id="run" aria-pressed="false" hidden>Run the machine</button>
+  <button id="covers" aria-pressed="false">Hide covers</button>
+  <button id="open" aria-pressed="false">Open at shaft height</button>
+  <label>Pull apart <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <label>Cut <input id="cut" type="range" min="0" max="1" step="0.002" value="0"></label>
+  <span id="axes" role="group" aria-label="Cut direction">
+    <button data-axis="y" aria-pressed="true">Side</button><button data-axis="x" aria-pressed="false">End</button><button data-axis="z" aria-pressed="false">Top</button>
+  </span>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import {createViewer} from './viewer.js';
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search), SHOT = Q.has('shot');
+if (SHOT) document.body.classList.add('shot');
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => n.toLocaleString('en-US');
+const pressed = id => $(id).getAttribute('aria-pressed') === 'true';
+const press = (id, v) => $(id).setAttribute('aria-pressed', v);
+const toggle = id => { const v = !pressed(id); press(id, v); return v; };
+let meta = {}, axis = 'y', arrival = -1e9, followed = -1e9, version = null;
+const subName = s => meta.subs?.[s] || s.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+
+const V = createViewer({still:SHOT, onUserMove:() => press('follow', false), onSelect:d => {
+  if (!d) return $('info').classList.remove('show');
+  const h = d.head, row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  const w = !h.mass ? '' : h.mass < 1 ? `${(h.mass * 1000).toFixed(0)} g` : `${fmt(+h.mass.toFixed(1))} kg`;
+  $('info').innerHTML = `<button class="x" aria-label="Close">×</button><h2>${esc(h.name)}</h2><dl>${row('Part number', h.id)}${row('Section', subName(h.sub))}${row('Material', h.spec)}${row('How many', fmt(h.n))}${row('Weight each', w)}</dl>${h.note ? `<p>${esc(h.note)}</p>` : ''}`;
+  $('info').classList.add('show');
+}});
+window.viewer = V;
+
+// ---------------------------------------------------------------- loading
+const want = new Map(), queue = []; let busy = 0;       // id -> latest stamp
+async function load(id, stamp){
+  const res = await fetch(`data/${id}.part?v=${stamp}`);
+  if (!res.ok) throw new Error(`${id}: ${res.status}`);
+  const buf = await res.arrayBuffer(), hl = new DataView(buf).getUint32(4, true);
+  const h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
+  let o = 8 + hl;
+  const take = (T, n) => { const a = new T(buf, o, n); o += n * T.BYTES_PER_ELEMENT; return a; };
+  const p = take(Float32Array, h.nv * 3), n = take(Int8Array, h.nv * 4), i = take(Uint32Array, h.ni), m = take(Float32Array, h.n * 16);
+  if (want.get(id) !== stamp) return;                   // replaced while it was downloading
+  V.add(id, h, p, n, 4, i, m);
+  arrival = performance.now();
+  if (!SHOT && pressed('follow') && performance.now() - followed > 5000){
+    followed = performance.now();
+    V.frame(V.boxOf(d => d.id === id), {pad:2.6});
+  }
+}
+function pump(){
+  while (busy < 8 && queue.length){
+    const [id, stamp] = queue.shift(); busy++;
+    load(id, stamp).catch(() => want.set(id, 0)).finally(() => { busy--; pump(); if (!SHOT) refresh(); else if (!busy && !queue.length) still(); });
+  }
+}
+async function poll(){
+  try {
+    const s = await (await fetch('api/state')).json();
+    if (version && s.version !== version && !SHOT) return void keepAndReload();
+    version = s.version;
+    showMeta(s.meta); showFeed(s.feed); V.setSpin(s.spin || {}); $('run').hidden = !Object.keys(s.spin || {}).length;
+    const only = Q.get('only')?.split(','), hide = Q.get('hide')?.split(',') || [], seen = new Set();
+    for (const [id, stamp] of s.parts){
+      const sub = id.split('/')[0];
+      if (SHOT && ((only && !only.includes(sub)) || hide.includes(sub))) continue;
+      seen.add(id);
+      if (want.get(id) !== stamp){ want.set(id, stamp); queue.push([id, stamp]); }
+    }
+    for (const id of [...want.keys()]) if (!seen.has(id)){ want.delete(id); V.remove(id); }
+    pump(); refresh();
+    $('dot').classList.toggle('on', performance.now() - arrival < 6000 || queue.length > 0);
+  } catch { $('count').textContent = 'Reconnecting'; }
+  if (!SHOT) setTimeout(poll, 1000); else if (!busy && !queue.length) still();
+}
+// the page updates itself when it is improved, and keeps the view you had
+function keepAndReload(){
+  try { sessionStorage.setItem('view', JSON.stringify([V.camera.position.toArray(), V.controls.target.toArray(), pressed('follow')])); } catch {}
+  location.reload();
+}
+try { const v = JSON.parse(sessionStorage.getItem('view')); if (v){ V.camera.position.fromArray(v[0]); V.controls.target.fromArray(v[1]); press('follow', v[2]); sessionStorage.removeItem('view'); } } catch {}
+
+// ---------------------------------------------------------------- panels
+let subsKey = '';
+function refresh(){
+  const groups = new Map(); let pieces = 0, mass = 0;
+  V.parts.forEach(m => {
+    const h = m.userData.head, g = groups.get(h.sub) || {n:0, fresh:false};
+    g.n += h.n; g.fresh ||= performance.now() - m.userData.born < 4000; groups.set(h.sub, g);
+    pieces += h.n; mass += (h.mass || 0) * h.n;
+  });
+  $('empty').style.display = V.parts.size ? 'none' : '';
+  $('count').textContent = V.parts.size ? `${fmt(pieces)} pieces, ${fmt(V.parts.size)} designs${mass > 1000 ? `, ${(mass / 1000).toFixed(1)} t` : ''}` : 'Waiting for the first part';
+  const order = Object.keys(meta.subs || {}), names = [...groups.keys()].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const key = JSON.stringify([names.map(s => [s, groups.get(s)]), [...V.hidden], order.length]);
+  if (key === subsKey) return; subsKey = key;
+  $('subs').innerHTML = names.map(s => { const on = !V.hidden.has(s), n = esc(subName(s));
+    return `<div class="sub${groups.get(s).fresh ? ' fresh' : ''}"><button class="eye" data-eye="${esc(s)}" aria-pressed="${on}" aria-label="Show ${n}" title="Show or hide"><i></i></button><button class="go" data-go="${esc(s)}" title="Go to this section">${n}</button><span class="n">${fmt(groups.get(s).n)}</span></div>`; }).join('');
+}
+let feedKey = '';
+function showFeed(feed){
+  const last = feed.slice(-6).reverse(), key = JSON.stringify(last);
+  if (key === feedKey) return; feedKey = key;
+  $('feed').innerHTML = last.map(e => `<p><b>${esc(subName(e.who))}:</b> ${esc(e.text)}</p>`).join('');
+}
+function showMeta(m){
+  if (JSON.stringify(m) === JSON.stringify(meta)) return; meta = m; subsKey = '';
+  if (m.title && !SHOT){ $('h1').textContent = m.title; document.title = m.title; }
+  const f = Object.entries(m.facts || {});
+  $('facts').innerHTML = f.length ? `<dl>${f.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '';
+}
+
+// ---------------------------------------------------------------- controls
+$('info').onclick = e => { if (e.target.closest('.x')) V.select(null); };
+$('fit').onclick = () => { press('follow', false); V.frameAll(); };
+$('follow').onclick = () => toggle('follow');
+$('spin').onclick = () => { V.controls.autoRotate = toggle('spin'); V.wake(); };
+$('run').onclick = () => V.run(toggle('run'));
+$('covers').onclick = () => V.setCovers(!toggle('covers'));
+$('parts-btn').onclick = () => $('subs').classList.toggle('open', toggle('parts-btn'));
+$('explode').oninput = e => V.setExplode(+e.target.value);
+function slice(){ const k = +$('cut').value, [a, b] = V.limits()[axis]; press('open', false);
+  if (!k) return V.cut(null); V.cut(axis, axis === 'y' ? a + (b - a) * k : b - (b - a) * k, axis === 'y' ? 'high' : 'low'); }
+$('cut').oninput = slice;
+$('open').onclick = () => { const on = toggle('open'); $('cut').value = 0; if (!on) return V.cut(null); V.cut('z', 1948); V.setCovers(true); press('covers', false); press('follow', false); V.frameAll({az:-20, el:52}); };
+$('axes').onclick = e => { const b = e.target.closest('button'); if (!b) return; axis = b.dataset.axis; for (const x of $('axes').children) x.setAttribute('aria-pressed', x === b); slice(); };
+$('subs').onclick = e => {
+  const eye = e.target.closest('.eye'), go = e.target.closest('.go');
+  if (eye){ const s = eye.dataset.eye; V.setHidden(s, !V.hidden.has(s)); refresh(); }
+  if (go){ press('follow', false); if (V.hidden.has(go.dataset.go)){ V.setHidden(go.dataset.go, false); refresh(); } V.frameSub(go.dataset.go); }
+};
+
+// ---------------------------------------------------------------- one posed picture, for automated screenshots
+function still(){
+  const num = (k, d) => Q.has(k) ? +Q.get(k) : d, T = V.THREE;
+  V.setCovers(Q.get('covers') !== '0'); V.setExplode(num('explode', 0));
+  const c = Q.get('cut')?.match(/^([xyz])@(-?[\d.]+)(-?)$/);   // y@700 removes everything above Y = 700 mm, y@700- everything below
+  if (c) V.cut(c[1], +c[2], c[3] ? 'high' : 'low');
+  const names = Q.get('part')?.split(',');
+  let b = V.boxOf(d => !names || names.includes(d.id.split('/')[1]));
+  if (Q.get('box')){ const v = Q.get('box').split(',').map(Number); b = new T.Box3(new T.Vector3(v[0], v[4], -v[3]).multiplyScalar(.001), new T.Vector3(v[1], v[5], -v[2]).multiplyScalar(.001)); }
+  V.camera.fov = num('fov', 24); V.camera.updateProjectionMatrix(); V.controls.maxPolarAngle = Math.PI;
+  V.frame(b, {az:num('az', -35), el:num('el', 22), pad:num('zoom', 1.06), ms:0});
+  if (Q.get('floor') === '0') V.floor.visible = V.grid.visible = false;
+  // draw now and wait for the graphics card, so the picture is never taken of an unfinished frame
+  const gl = V.renderer.getContext(), px = new Uint8Array(4), draw = () => { V.wake(2); V.tick(performance.now()); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+  draw(); draw();
+  fetch('api/state').then(() => requestAnimationFrame(() => { draw(); document.title = 'ready'; document.body.dataset.ready = '1'; }));
+}
+poll();
+</script>
+</body>
+</html>
